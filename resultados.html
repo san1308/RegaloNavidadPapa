@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Resultados del Juego</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .botones {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: transform 0.3s ease;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .no-datos {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-size: 18px;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-numero {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .fecha {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .bien {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .mal {
+            color: #f44336;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Resultados del Juego 🎁</h1>
+        
+        <div class="botones">
+            <button onclick="mostrarResultados()">Ver Resultados</button>
+            <button onclick="descargarCSV()">📥 Descargar CSV</button>
+            <button onclick="limpiarDatos()">🗑️ Limpiar Datos</button>
+        </div>
+
+        <div id="estadisticas"></div>
+        <div id="resultados"></div>
+    </div>
+
+    <script>
+        function mostrarResultados() {
+            const resultados = JSON.parse(localStorage.getItem('resultados') || '[]');
+            const contenedor = document.getElementById('resultados');
+
+            if (resultados.length === 0) {
+                contenedor.innerHTML = '<p class="no-datos">No hay resultados registrados aún</p>';
+                document.getElementById('estadisticas').innerHTML = '';
+                return;
+            }
+
+            // Mostrar estadísticas
+            mostrarEstadisticas(resultados);
+
+            // Crear tabla
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Resultado</th>
+                            <th>Imagen Elegida</th>
+                            <th>Preguntas Correctas</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            resultados.forEach(resultado => {
+                const fecha = new Date(resultado.fecha).toLocaleString('es-ES');
+                const estatus = resultado.gano ? '<span class="bien">✅ Victoria</span>' : '<span class="mal">❌ Derrota</span>';
+                const imagen = resultado.imagenElegida || 'No seleccionó';
+                
+                html += `
+                    <tr>
+                        <td>${resultado.nombre}</td>
+                        <td>${resultado.email}</td>
+                        <td>${estatus}</td>
+                        <td>${imagen}</td>
+                        <td>${resultado.respuestasCorrectas}/${resultado.totalPreguntas}</td>
+                        <td class="fecha">${fecha}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            contenedor.innerHTML = html;
+        }
+
+        function mostrarEstadisticas(resultados) {
+            const total = resultados.length;
+            const victorias = resultados.filter(r => r.gano).length;
+            const derrotas = total - victorias;
+            
+            // Contar selecciones de imagen
+            const imagenes = {};
+            resultados.forEach(r => {
+                if (r.imagenElegida) {
+                    imagenes[r.imagenElegida] = (imagenes[r.imagenElegida] || 0) + 1;
+                }
+            });
+
+            let html = `
+                <div class="estadisticas">
+                    <div class="stat-box">
+                        <div class="stat-numero">${total}</div>
+                        <div class="stat-label">Usuarios Totales</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-numero">${victorias}</div>
+                        <div class="stat-label">Victorias ✅</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-numero">${derrotas}</div>
+                        <div class="stat-label">Derrotas ❌</div>
+                    </div>
+            `;
+
+            Object.entries(imagenes).forEach(([imagen, count]) => {
+                html += `
+                    <div class="stat-box">
+                        <div class="stat-numero">${count}</div>
+                        <div class="stat-label">${imagen}</div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            document.getElementById('estadisticas').innerHTML = html;
+        }
+
+        function descargarCSV() {
+            const resultados = JSON.parse(localStorage.getItem('resultados') || '[]');
+            
+            if (resultados.length === 0) {
+                alert('No hay datos para descargar');
+                return;
+            }
+
+            let csv = 'Nombre,Email,Resultado,Imagen Elegida,Preguntas Correctas,Total Preguntas,Fecha\n';
+            
+            resultados.forEach(resultado => {
+                const estatus = resultado.gano ? 'Victoria' : 'Derrota';
+                const imagen = resultado.imagenElegida || 'No seleccionó';
+                const fecha = new Date(resultado.fecha).toLocaleString('es-ES');
+                
+                csv += `"${resultado.nombre}","${resultado.email}","${estatus}","${imagen}",${resultado.respuestasCorrectas},${resultado.totalPreguntas},"${fecha}"\n`;
+            });
+
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
+            element.setAttribute('download', `resultados_${new Date().toISOString().slice(0, 10)}.csv`);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        function limpiarDatos() {
+            if (confirm('¿Estás seguro de que deseas borrar todos los datos? Esta acción no se puede deshacer.')) {
+                localStorage.removeItem('resultados');
+                document.getElementById('resultados').innerHTML = '<p class="no-datos">Datos eliminados correctamente</p>';
+                document.getElementById('estadisticas').innerHTML = '';
+            }
+        }
+
+        // Mostrar resultados al cargar la página
+        window.addEventListener('load', mostrarResultados);
+    </script>
+</body>
+</html>

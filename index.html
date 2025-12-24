@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 Regalo de Navidad 🎁</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Pantalla de Registro -->
+        <div id="registro-screen" class="screen active">
+            <div class="snow">❄️</div>
+            <div class="snow">❄️</div>
+            <div class="snow">❄️</div>
+            <h1>🎄 Regalo de Navidad 🎁</h1>
+            <p class="subtitle">¡Bienvenido! Para recibir tu regalo, primero demuestra que eres Papa</p>
+            <form id="registro-form">
+                <input type="text" id="nombre" placeholder="Tu nombre" required>
+                <input type="text" id="fecha1" placeholder="Cumpleaños de Yolanda (dd/mm/yyyy)" required>
+                <input type="text" id="fecha2" placeholder="Cumpleaños de Adrian (dd/mm/yyyy)" required>
+                <input type="text" id="fecha3" placeholder="Cumpleaños de Ivan (dd/mm/yyyy)" required>
+                <button type="submit" class="btn">Comenzar 🎅</button>
+            </form>
+        </div>
+
+        <!-- Pantalla de Preguntas -->
+        <div id="preguntas-screen" class="screen">
+            <h2>Hola, <span id="nombre-usuario"></span>! 🎅</h2>
+            <p class="subtitle">Responde correctamente todas las preguntas para tu regalo</p>
+            
+            <div id="pregunta-container">
+                <div class="pregunta-numero">Pregunta <span id="pregunta-actual">1</span> de <span id="total-preguntas">5</span></div>
+                <h3 id="pregunta-texto"></h3>
+                <div id="opciones-container"></div>
+            </div>
+
+            <div class="progreso">
+                <div id="barra-progreso"></div>
+            </div>
+        </div>
+
+        <!-- Pantalla de ¿Estás Listo? -->
+        <div id="listos-screen" class="screen">
+            <h1>🎁 ¿Estás listo para tu regalo? 🎁</h1>
+            <p class="subtitle">¡Felicidades! ¡Has acertado todas las preguntas!</p>
+            <img src="imagenes/listo.jpg" alt="Regalo esperando" style="max-width: 100%; height: auto; border-radius: 10px; margin: 20px 0;">
+            <p>¡Haz clic en el botón para ver tu regalo!</p>
+            <button class="btn" onclick="mostrarRegalo()">Ver mi regalo 🎅</button>
+        </div>
+
+        <!-- Pantalla de Derrota -->
+        <div id="derrota-screen" class="screen">
+            <h1>😢 ¡Oh no!</h1>
+            <p class="subtitle">No has acertado todas las preguntas</p>
+            <img src="imagenes/derrota.jpg" alt="No has acertado" style="max-width: 100%; height: auto; border-radius: 10px; margin: 20px 0;">
+            <p>Pero no te preocupes, ¡puedes intentarlo de nuevo!</p>
+            <button class="btn" onclick="reiniciar()">Intentar de nuevo 🔄</button>
+        </div>
+
+        <!-- Pantalla de Regalo -->
+        <div id="regalo-screen" class="screen">
+            <h1>🎁 ¡Este es tu regalo! 🎁</h1>
+            <div id="regalo-container">
+                <img id="imagen-regalo" src="" alt="Tu regalo de Navidad">
+                <p id="mensaje-regalo"></p>
+            </div>
+            <button class="btn" onclick="reiniciar()">Jugar de nuevo 🔄</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
